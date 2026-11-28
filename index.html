@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3864">
+<title>Spesa di casa</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #ffffff; --txt: #1b2330; --muted: #6b7686;
+    --brand: #1f3864; --accent: #2f6fdb; --ok: #2e8b57; --line: #e1e6ee; --danger: #c0392b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11151c; --card: #1a202b; --txt: #e8edf5; --muted: #8e9aae; --brand: #0f1b33; --accent: #5b94f0; --ok: #4cb37a; --line: #2a3342; --danger: #e5604f; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--bg); color: var(--txt); padding-bottom: 90px; }
+  header { background: var(--brand); color: #fff; padding: 12px 14px; padding-top: calc(12px + env(safe-area-inset-top)); position: sticky; top: 0; z-index: 5; }
+  .riga-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { font-size: 18px; margin: 0; }
+  .chip { background: rgba(255,255,255,.16); border: 0; color: #fff; border-radius: 16px; padding: 6px 12px; font-size: 14px; }
+  .riga-sub { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  select { font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--txt); }
+  header select { flex: 1; }
+  #stato { font-size: 12px; opacity: .85; white-space: nowrap; }
+  main { padding: 12px; max-width: 640px; margin: 0 auto; }
+  .aggiungi { display: flex; gap: 8px; margin-bottom: 14px; }
+  .aggiungi input { flex: 1; font-size: 17px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--txt); min-width: 0; }
+  button { font-size: 16px; border: 0; border-radius: 10px; padding: 12px 14px; background: var(--accent); color: #fff; }
+  button.sec { background: var(--card); color: var(--txt); border: 1px solid var(--line); }
+  button.mic { width: 52px; font-size: 22px; padding: 0; }
+  button.mic.on { background: var(--danger); }
+  .gruppo { background: var(--card); border-radius: 12px; margin-bottom: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .gruppo h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 0; padding: 10px 14px 6px; }
+  .voce { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .voce:first-of-type { border-top: 0; }
+  .voce input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--ok); flex: none; }
+  .voce .nome { flex: 1; font-size: 17px; min-width: 0; overflow-wrap: anywhere; }
+  .voce .meta { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+  .voce .qta { font-size: 15px; color: var(--muted); flex: none; }
+  .voce.fatto .nome { text-decoration: line-through; color: var(--muted); }
+  .vuoto { text-align: center; color: var(--muted); padding: 40px 10px; }
+  .banner { background: #fff3cd; color: #5c4400; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 14px; }
+  .azioni { display: flex; justify-content: flex-end; margin: 4px 0 12px; }
+  dialog { border: 0; border-radius: 14px; padding: 18px; width: min(92vw, 380px); background: var(--card); color: var(--txt); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog h3 { margin: 0 0 12px; font-size: 18px; }
+  dialog .btns { display: flex; gap: 8px; margin-top: 16px; justify-content: space-between; }
+  dialog select { width: 100%; }
+  .utenti { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="riga-top">
+    <h1>Spesa di casa</h1>
+    <button class="chip" id="btnUtente" aria-label="Cambia utente"></button>
+  </div>
+  <div class="riga-sub">
+    <select id="selSuper" aria-label="Supermercato"></select>
+    <span id="stato"></span>
+  </div>
+</header>
+
+<main>
+  <div class="banner" id="bannerConfig" hidden>Manca l'indirizzo dello script. Apri index.html, cerca SCRIPT_URL e incolla l'URL dell'app web Google (finisce con /exec).</div>
+  <div class="banner" id="bannerErrore" hidden></div>
+
+  <form class="aggiungi" id="formAggiungi" autocomplete="off">
+    <button type="button" class="mic" id="btnMic" aria-label="Detta" hidden>&#127908;</button>
+    <input id="inpTesto" type="text" placeholder="Es. due yogurt e un chilo di mele" enterkeyhint="done">
+    <button type="submit">Aggiungi</button>
+  </form>
+
+  <div id="lista"></div>
+  <div id="comprati"></div>
+  <footer>Versione 1.0</footer>
+</main>
+
+<dialog id="dlgUtente">
+  <h3>Chi sei?</h3>
+  <div class="utenti" id="gridUtenti"></div>
+</dialog>
+
+<dialog id="dlgVoce">
+  <h3 id="dlgTitolo"></h3>
+  <label for="selTipologia" style="font-size:13px;color:var(--muted)">Tipologia</label>
+  <select id="selTipologia"></select>
+  <div class="btns">
+    <button class="sec" id="btnElimina" style="color:var(--danger)">Elimina</button>
+    <button id="btnChiudiVoce">Fatto</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+
+/* ====== CONFIGURAZIONE ====== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxcarq_PjS1bNRBXjjVTvpYlJ0RDDDkgmiVcrPepb8CJ97smjGaoSX8Xpw090JzjR3z_w/exec";
+const UTENTI = ["Gaspare", "Sara", "Carlotta", "Nicolò"];
+const INTERVALLO_AGGIORNAMENTO_MS = 15000;
+/* ============================ */
+
+const NUMERI = { un: 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, dodici: 12, mezzo: "½", mezza: "½" };
+const UNITA = { kg: "kg", chilo: "kg", chili: "kg", chilogrammo: "kg", chilogrammi: "kg", etto: "etto", etti: "etti", grammi: "g", g: "g", litro: "l", litri: "l", l: "l", bottiglia: "bottiglie", bottiglie: "bottiglie", confezione: "confezioni", confezioni: "confezioni", pacco: "pacchi", pacchi: "pacchi", pacchetto: "pacchetti", pacchetti: "pacchetti", vasetto: "vasetti", vasetti: "vasetti", lattina: "lattine", lattine: "lattine", scatola: "scatole", scatole: "scatole" };
+
+let stato = { lista: [], supermercati: {}, dizionario: [] };
+let utente = lsGet("utente");
+let supermercato = lsGet("supermercato") || "";
+let inAttesa = 0;
+let coda = Promise.resolve();
+
+const $ = (id) => document.getElementById(id);
+
+function lsGet(k) { try { return localStorage.getItem("spesa_" + k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem("spesa_" + k, v); } catch (e) {} }
+
+/* ---------- Rete ---------- */
+
+function configurato() { return SCRIPT_URL && SCRIPT_URL.indexOf("http") === 0; }
+
+async function leggi() {
+  const r = await fetch(SCRIPT_URL + "?action=list&t=" + Date.now());
+  const d = await r.json();
+  if (!d.ok) throw new Error(d.errore || "Errore di lettura");
+  return d;
+}
+
+function invia(payload) {
+  inAttesa++;
+  setStato("Sincronizzo...");
+  coda = coda.then(async () => {
+    try {
+      const r = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.errore || "Errore di scrittura");
+      mostraErrore("");
+    } catch (e) {
+      mostraErrore("Non sono riuscito a salvare l'ultima modifica sul foglio (" + e.message + "). Riprova tra poco.");
+    } finally {
+      inAttesa--;
+      if (inAttesa === 0) aggiorna();
+    }
+  });
+}
+
+async function aggiorna() {
+  if (!configurato() || inAttesa > 0) return;
+  try {
+    const d = await leggi();
+    stato = { lista: d.lista, supermercati: d.supermercati, dizionario: d.dizionario };
+    lsSet("cache", JSON.stringify(stato));
+    mostraErrore("");
+    setStato("Aggiornato " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }));
+    disegna();
+  } catch (e) {
+    setStato("Offline");
+  }
+}
+
+function setStato(t) { $("stato").textContent = t; }
+function mostraErrore(t) { const b = $("bannerErrore"); b.hidden = !t; b.textContent = t; }
+
+/* ---------- Interpretazione del testo ---------- */
+
+function parseVoce(testo) {
+  let t = testo.toLowerCase().trim().replace(/[.!?]+$/, "");
+  t = t.replace(/^(per favore\s+|ok\s+|allora\s+)?(aggiungi|aggiungere|metti|inserisci|compra|comprare|segna)(\s+in lista|\s+alla lista|\s+nella lista)?\s+/, "");
+  return t.split(/\s*,\s*|\s+e\s+|\s+poi\s+/).map((p) => p.trim()).filter(Boolean).map(parseUno).filter((x) => x.prodotto);
+}
+
+function parseUno(p) {
+  const tok = p.split(/\s+/);
+  let q = "1";
+  const primo = tok[0];
+  let n = null;
+  if (Object.prototype.hasOwnProperty.call(NUMERI, primo)) n = NUMERI[primo];
+  else if (/^\d+([.,]\d+)?$/.test(primo)) n = primo.replace(",", ".");
+  if (n !== null) {
+    q = String(n);
+    tok.shift();
+    if (tok.length > 1 && Object.prototype.hasOwnProperty.call(UNITA, tok[0])) {
+      q += " " + UNITA[tok.shift()];
+      if (tok[0] === "di") tok.shift();
+    }
+  }
+  const nome = tok.join(" ");
+  return { quantita: q, prodotto: nome.charAt(0).toUpperCase() + nome.slice(1) };
+}
+
+function classifica(prodotto) {
+  const p = prodotto.toLowerCase();
+  let migliore = null;
+  for (const [k, tip] of stato.dizionario) {
+    const i = p.indexOf(k);
+    if (i === -1) continue;
+    if (i > 0 && /[a-zàèéìòù]/.test(p.charAt(i - 1))) continue; // la parola chiave deve iniziare una parola
+    if (!migliore || k.length > migliore.k.length) migliore = { k, tip };
+  }
+  return migliore ? migliore.tip : "Altro";
+}
+
+/* ---------- Azioni ---------- */
+
+function nuovoId() { return "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function aggiungi(testo) {
+  const voci = parseVoce(testo);
+  voci.forEach((v) => {
+    const it = { id: nuovoId(), prodotto: v.prodotto, quantita: v.quantita, tipologia: classifica(v.prodotto), aggiuntoDa: utente, comprato: false, compratoDa: "" };
+    stato.lista.push(it);
+    invia({ action: "add", id: it.id, prodotto: it.prodotto, quantita: it.quantita, tipologia: it.tipologia, aggiuntoDa: it.aggiuntoDa });
+  });
+  disegna();
+}
+
+function spunta(id, valore) {
+  const it = stato.lista.find((x) => x.id === id);
+  if (!it) return;
+  it.comprato = valore;
+  it.compratoDa = valore ? utente : "";
+  invia({ action: "toggle", id, comprato: valore, utente });
+  disegna();
+}
+
+function cambiaTipologia(id, tip) {
+  const it = stato.lista.find((x) => x.id === id);
+  if (!it) return;
+  it.tipologia = tip;
+  const k = it.prodotto.toLowerCase();
+  stato.dizionario = stato.dizionario.filter((d) => d[0] !== k);
+  stato.dizionario.push([k, tip]);
+  invia({ action: "setTipologia", id, tipologia: tip });
+  invia({ action: "learn", keyword: k, tipologia: tip });
+  disegna();
+}
+
+function elimina(id) {
+  stato.lista = stato.lista.filter((x) => x.id !== id);
+  invia({ action: "remove", id });
+  disegna();
+}
+
+function svuotaComprati() {
+  if (!confirm("Rimuovere dalla lista tutti i prodotti già comprati?")) return;
+  stato.lista = stato.lista.filter((x) => !x.comprato);
+  invia({ action: "clearBought" });
+  disegna();
+}
+
+/* ---------- Disegno ---------- */
+
+function ordineGruppi(tipologie) {
+  const ordine = stato.supermercati[supermercato] || [];
+  return tipologie.slice().sort((a, b) => {
+    if (a === "Altro") return 1;
+    if (b === "Altro") return -1;
+    const ia = ordine.indexOf(a), ib = ordine.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b, "it");
+  });
+}
+
+function creaVoce(it) {
+  const div = document.createElement("div");
+  div.className = "voce" + (it.comprato ? " fatto" : "");
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = it.comprato;
+  cb.addEventListener("change", () => spunta(it.id, cb.checked));
+  const nome = document.createElement("div");
+  nome.className = "nome";
+  nome.textContent = it.prodotto;
+  const meta = document.createElement("span");
+  meta.className = "meta";
+  meta.textContent = it.comprato && it.compratoDa ? "Preso da " + it.compratoDa : (it.aggiuntoDa ? "Aggiunto da " + it.aggiuntoDa : "");
+  nome.appendChild(meta);
+  nome.addEventListener("click", () => apriVoce(it));
+  const q = document.createElement("div");
+  q.className = "qta";
+  q.textContent = it.quantita && it.quantita !== "1" ? "× " + it.quantita : "";
+  div.append(cb, nome, q);
+  return div;
+}
+
+function disegna() {
+  const daPrendere = stato.lista.filter((x) => !x.comprato);
+  const presi = stato.lista.filter((x) => x.comprato);
+  const box = $("lista");
+  box.textContent = "";
+
+  if (!daPrendere.length) {
+    const v = document.createElement("div");
+    v.className = "vuoto";
+    v.textContent = presi.length ? "Hai preso tutto." : "La lista è vuota. Scrivi o detta un prodotto qui sopra.";
+    box.appendChild(v);
+  } else {
+    const per = {};
+    daPrendere.forEach((x) => { (per[x.tipologia || "Altro"] = per[x.tipologia || "Altro"] || []).push(x); });
+    ordineGruppi(Object.keys(per)).forEach((tip) => {
+      const g = document.createElement("section");
+      g.className = "gruppo";
+      const h = document.createElement("h2");
+      h.textContent = tip;
+      g.appendChild(h);
+      per[tip].forEach((it) => g.appendChild(creaVoce(it)));
+      box.appendChild(g);
+    });
+  }
+
+  const bc = $("comprati");
+  bc.textContent = "";
+  if (presi.length) {
+    const az = document.createElement("div");
+    az.className = "azioni";
+    const b = document.createElement("button");
+    b.className = "sec";
+    b.textContent = "Svuota i " + presi.length + " comprati";
+    b.addEventListener("click", svuotaComprati);
+    az.appendChild(b);
+    bc.appendChild(az);
+    const g = document.createElement("section");
+    g.className = "gruppo";
+    const h = document.createElement("h2");
+    h.textContent = "Comprati";
+    g.appendChild(h);
+    presi.forEach((it) => g.appendChild(creaVoce(it)));
+    bc.appendChild(g);
+  }
+  disegnaSelezioneSuper();
+}
+
+function disegnaSelezioneSuper() {
+  const sel = $("selSuper");
+  const nomi = Object.keys(stato.supermercati);
+  const attuale = supermercato;
+  sel.textContent = "";
+  const o0 = new Option(nomi.length ? "Ordine: nessuno" : "Nessun supermercato nel foglio", "");
+  sel.add(o0);
+  nomi.forEach((n) => sel.add(new Option(n, n)));
+  sel.value = nomi.indexOf(attuale) !== -1 ? attuale : "";
+  if (sel.value !== attuale) supermercato = sel.value;
+}
+
+/* ---------- Finestre ---------- */
+
+function chiediUtente() {
+  const g = $("gridUtenti");
+  g.textContent = "";
+  UTENTI.forEach((n) => {
+    const b = document.createElement("button");
+    b.textContent = n;
+    b.addEventListener("click", () => {
+      utente = n;
+      lsSet("utente", n);
+      $("btnUtente").textContent = n;
+      $("dlgUtente").close();
+    });
+    g.appendChild(b);
+  });
+  $("dlgUtente").showModal();
+}
+
+let voceAperta = null;
+function apriVoce(it) {
+  voceAperta = it;
+  $("dlgTitolo").textContent = it.prodotto;
+  const sel = $("selTipologia");
+  sel.textContent = "";
+  const set = new Set(["Altro"]);
+  stato.dizionario.forEach((d) => set.add(d[1]));
+  Object.values(stato.supermercati).forEach((a) => a.forEach((t) => set.add(t)));
+  set.add(it.tipologia || "Altro");
+  Array.from(set).sort((a, b) => a.localeCompare(b, "it")).forEach((t) => sel.add(new Option(t, t)));
+  sel.value = it.tipologia || "Altro";
+  $("dlgVoce").showModal();
+}
+
+/* ---------- Voce ---------- */
+
+function avviaVoce() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  const btn = $("btnMic");
+  const rec = new SR();
+  rec.lang = "it-IT";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  btn.addEventListener("click", () => {
+    if (btn.classList.contains("on")) { rec.stop(); return; }
+    try { rec.start(); } catch (e) {}
+  });
+  rec.onstart = () => btn.classList.add("on");
+  rec.onend = () => btn.classList.remove("on");
+  rec.onerror = () => btn.classList.remove("on");
+  rec.onresult = (ev) => {
+    const testo = ev.results[0][0].transcript;
+    if (testo) aggiungi(testo);
+  };
+  btn.hidden = false;
+}
+
+/* ---------- Avvio ---------- */
+
+function avvia() {
+  $("bannerConfig").hidden = configurato();
+  $("btnUtente").textContent = utente || "Chi sei?";
+  $("btnUtente").addEventListener("click", chiediUtente);
+  $("selSuper").addEventListener("change", (e) => { supermercato = e.target.value; lsSet("supermercato", supermercato); disegna(); });
+  $("formAggiungi").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = $("inpTesto").value.trim();
+    if (!t) return;
+    aggiungi(t);
+    $("inpTesto").value = "";
+  });
+  $("selTipologia").addEventListener("change", (e) => { if (voceAperta) cambiaTipologia(voceAperta.id, e.target.value); });
+  $("btnChiudiVoce").addEventListener("click", () => $("dlgVoce").close());
+  $("btnElimina").addEventListener("click", () => { if (voceAperta) elimina(voceAperta.id); $("dlgVoce").close(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) aggiorna(); });
+
+  try { const c = JSON.parse(lsGet("cache") || "null"); if (c) stato = c; } catch (e) {}
+  disegna();
+  avviaVoce();
+  if (!utente) chiediUtente();
+  aggiorna();
+  setInterval(aggiorna, INTERVALLO_AGGIORNAMENTO_MS);
+}
+
+avvia();
+</script>
+</body>
+</html>
