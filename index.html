@@ -14,7 +14,7 @@
     :root { --bg: #11151c; --card: #1a202b; --txt: #e8edf5; --muted: #8e9aae; --brand: #0f1b33; --accent: #5b94f0; --ok: #4cb37a; --line: #2a3342; --danger: #e5604f; }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--bg); color: var(--txt); padding-bottom: 90px; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--bg); color: var(--txt); padding-bottom: 120px; }
   header { background: var(--brand); color: #fff; padding: 12px 14px; padding-top: calc(12px + env(safe-area-inset-top)); position: sticky; top: 0; z-index: 5; }
   .riga-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   h1 { font-size: 18px; margin: 0; }
@@ -23,7 +23,7 @@
   select { font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--txt); }
   header select { flex: 1; }
   #stato { font-size: 12px; opacity: .85; white-space: nowrap; }
-  main { padding: 12px; max-width: 640px; margin: 0 auto; }
+  main { padding: 12px 10px; max-width: 640px; margin: 0 auto; }
   .aggiungi { display: flex; gap: 8px; margin-bottom: 8px; }
   .aggiungi input { flex: 1; font-size: 17px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--txt); min-width: 0; }
   button { font-size: 16px; border: 0; border-radius: 10px; padding: 12px 14px; background: var(--accent); color: #fff; }
@@ -34,25 +34,44 @@
   .barra-azioni { display: flex; gap: 8px; margin: 0 0 12px; }
   .barra-azioni button { flex: 1; }
   .gruppo { background: var(--card); border-radius: 12px; margin-bottom: 12px; overflow: hidden; border: 1px solid var(--line); }
-  .colonne { display: grid; grid-template-columns: 28px 1fr 58px 30px; gap: 10px; align-items: center; padding: 10px 14px 6px; }
+  .colonne, .voce { display: grid; grid-template-columns: 26px 1fr 46px 30px 28px; gap: 8px; align-items: center; }
+  .colonne { padding: 10px 10px 6px; }
   .colonne h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 0; grid-column: 1 / 3; }
-  .colonne span { font-size: 11px; text-transform: uppercase; color: var(--muted); text-align: center; }
-  .voce { display: grid; grid-template-columns: 28px 1fr 58px 30px; gap: 10px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .colonne span { font-size: 10px; text-transform: uppercase; color: var(--muted); text-align: center; }
+  .voce { padding: 9px 10px; border-top: 1px solid var(--line); }
   .voce input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--ok); margin: 0; }
   .voce .nome { font-size: 17px; min-width: 0; overflow-wrap: anywhere; }
   .voce .meta { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
   .voce .qta { font-size: 16px; font-weight: bold; text-align: center; background: var(--bg); border-radius: 8px; padding: 6px 2px; white-space: nowrap; }
+  .voce .rep { font-size: 22px; text-align: center; line-height: 1; }
   .voce .ini { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; }
   .voce.fatto .nome { text-decoration: line-through; color: var(--muted); }
   .voce.fatto .qta { color: var(--muted); font-weight: normal; }
+  .voce.fatto .rep { opacity: .5; }
   .vuoto { text-align: center; color: var(--muted); padding: 40px 10px; }
   .banner { background: #fff3cd; color: #5c4400; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 14px; }
   .azioni { display: flex; justify-content: flex-end; margin: 4px 0 12px; }
+
+  /* barra dei reparti in basso */
+  #barraReparti { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--card); border-top: 1px solid var(--line); padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); }
+  #barraReparti .titolo { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin: 0 4px 4px; }
+  #barraReparti .scorri { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  #barraReparti button { flex: none; width: 46px; height: 46px; padding: 0; font-size: 24px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
+  #barraReparti button.vuoto-rep { opacity: .35; }
+
   dialog { border: 0; border-radius: 14px; padding: 18px; width: min(94vw, 420px); background: var(--card); color: var(--txt); max-height: 90vh; overflow: auto; }
   dialog::backdrop { background: rgba(0,0,0,.45); }
   dialog h3 { margin: 0 0 12px; font-size: 18px; }
   dialog .btns { display: flex; gap: 8px; margin-top: 16px; justify-content: space-between; }
   dialog select { width: 100%; }
+  dialog.sheet { margin: auto auto 0 auto; width: min(100vw, 640px); max-width: 100vw; border-radius: 16px 16px 0 0; max-height: 72vh; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+  .sheet-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .sheet-testa h3 { margin: 0; }
+  .prec { display: grid; grid-template-columns: 1fr 52px 84px; gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+  .prec .nome { font-size: 17px; overflow-wrap: anywhere; }
+  .prec .qta { font-weight: bold; text-align: center; background: var(--bg); border-radius: 8px; padding: 6px 2px; font-size: 15px; }
+  .prec button { padding: 9px 4px; font-size: 15px; }
+  .prec button:disabled { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
   .utenti { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .foto-riga { display: grid; grid-template-columns: 26px 1fr 64px; gap: 8px; align-items: center; margin-bottom: 8px; }
   .foto-riga input[type=text] { width: 100%; font-size: 16px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--txt); min-width: 0; }
@@ -93,8 +112,13 @@
   <div id="barraAzioni"></div>
   <div id="lista"></div>
   <div id="comprati"></div>
-  <footer>Versione 1.1</footer>
+  <footer>Versione 1.2</footer>
 </main>
+
+<nav id="barraReparti" aria-label="Prodotti acquistati in precedenza">
+  <div class="titolo">Già acquistati, per reparto</div>
+  <div class="scorri" id="scorriReparti"></div>
+</nav>
 
 <dialog id="dlgUtente">
   <h3>Chi sei?</h3>
@@ -103,7 +127,7 @@
 
 <dialog id="dlgVoce">
   <h3 id="dlgTitolo"></h3>
-  <label for="selTipologia" style="font-size:13px;color:var(--muted)">Tipologia</label>
+  <label for="selTipologia" style="font-size:13px;color:var(--muted)">Reparto</label>
   <select id="selTipologia"></select>
   <div class="btns">
     <button class="sec" id="btnElimina" style="color:var(--danger)">Elimina</button>
@@ -121,6 +145,15 @@
   </div>
 </dialog>
 
+<dialog id="dlgPrec" class="sheet">
+  <div class="sheet-testa">
+    <h3 id="precTitolo"></h3>
+    <button class="sec" id="btnChiudiPrec">Chiudi</button>
+  </div>
+  <p class="nota" id="precNota"></p>
+  <div id="precLista"></div>
+</dialog>
+
 <script>
 "use strict";
 
@@ -131,12 +164,32 @@ const INTERVALLO_AGGIORNAMENTO_MS = 15000;
 const LATO_MAX_FOTO = 1600;
 /* ============================ */
 
+const ICONE = {
+  "Ortofrutta": "🥦",
+  "Latticini e uova": "🥛",
+  "Gastronomia": "🥓",
+  "Macelleria": "🥩",
+  "Pescheria": "🐟",
+  "Panetteria": "🥖",
+  "Pasta e riso": "🍝",
+  "Conserve e condimenti": "🥫",
+  "Colazione e dolci": "🍪",
+  "Bevande": "🥤",
+  "Surgelati": "🧊",
+  "Igiene casa": "🧽",
+  "Igiene persona": "🧴",
+  "Animali": "🐾",
+  "Altro": "🛒"
+};
+function icona(tip) { return ICONE[tip] || "🛒"; }
+
 const NUMERI = { un: 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, dodici: 12, mezzo: "½", mezza: "½" };
 const UNITA = { kg: "kg", chilo: "kg", chili: "kg", chilogrammo: "kg", chilogrammi: "kg", etto: "etto", etti: "etti", grammi: "g", g: "g", litro: "l", litri: "l", l: "l", bottiglia: "bottiglie", bottiglie: "bottiglie", confezione: "confezioni", confezioni: "confezioni", pacco: "pacchi", pacchi: "pacchi", pacchetto: "pacchetti", pacchetti: "pacchetti", vasetto: "vasetti", vasetti: "vasetti", lattina: "lattine", lattine: "lattine", scatola: "scatole", scatole: "scatole" };
 
-let stato = { lista: [], supermercati: {}, dizionario: [] };
+let stato = { lista: [], supermercati: {}, dizionario: [], storico: [] };
 let utente = lsGet("utente");
 let supermercato = lsGet("supermercato") || "";
+let repartoAperto = null;
 let inAttesa = 0;
 let coda = Promise.resolve();
 
@@ -144,6 +197,11 @@ const $ = (id) => document.getElementById(id);
 
 function lsGet(k) { try { return localStorage.getItem("spesa_" + k); } catch (e) { return null; } }
 function lsSet(k, v) { try { localStorage.setItem("spesa_" + k, v); } catch (e) {} }
+
+function oggi() {
+  const d = new Date();
+  return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
+}
 
 /* ---------- Rete ---------- */
 
@@ -196,11 +254,12 @@ async function aggiorna() {
   try {
     const d = await leggi();
     if (inAttesa > 0) return; // nel frattempo hai fatto una modifica: non sovrascriverla con dati vecchi
-    stato = { lista: d.lista, supermercati: d.supermercati, dizionario: d.dizionario };
+    stato = { lista: d.lista, supermercati: d.supermercati, dizionario: d.dizionario, storico: d.storico || [] };
     lsSet("cache", JSON.stringify(stato));
     mostraErrore("");
     setStato("Aggiornato " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }));
     disegna();
+    if ($("dlgPrec").open) disegnaPrecedenti();
   } catch (e) {
     setStato("Offline");
   }
@@ -252,8 +311,8 @@ function classifica(prodotto) {
 
 function nuovoId() { return "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-function aggiungiVoce(prodotto, quantita) {
-  const it = { id: nuovoId(), prodotto, quantita: quantita || "1", tipologia: classifica(prodotto), aggiuntoDa: utente || "", comprato: false, compratoDa: "" };
+function aggiungiVoce(prodotto, quantita, tipologia) {
+  const it = { id: nuovoId(), prodotto, quantita: quantita || "1", tipologia: tipologia || classifica(prodotto), aggiuntoDa: utente || "", data: oggi(), comprato: false, compratoDa: "" };
   stato.lista.push(it);
   invia({ action: "add", id: it.id, prodotto: it.prodotto, quantita: it.quantita, tipologia: it.tipologia, aggiuntoDa: it.aggiuntoDa });
 }
@@ -268,6 +327,7 @@ function spunta(id, valore) {
   if (!it) return;
   it.comprato = valore;
   it.compratoDa = valore ? utente : "";
+  it.data = valore ? "" : oggi(); // spuntato: la data di inserimento si azzera; rimesso in lista: riparte da oggi
   invia({ action: "toggle", id, comprato: valore, utente });
   disegna();
 }
@@ -276,7 +336,7 @@ function spuntaTutti() {
   const da = stato.lista.filter((x) => !x.comprato);
   if (!da.length) return;
   if (!confirm("Segnare come comprati tutti i " + da.length + " prodotti rimasti?")) return;
-  da.forEach((x) => { x.comprato = true; x.compratoDa = utente; });
+  da.forEach((x) => { x.comprato = true; x.compratoDa = utente; x.data = ""; });
   invia({ action: "toggleAll", utente });
   disegna();
 }
@@ -300,10 +360,19 @@ function elimina(id) {
 }
 
 function svuotaComprati() {
-  if (!confirm("Rimuovere dalla lista tutti i prodotti già comprati?")) return;
+  const presi = stato.lista.filter((x) => x.comprato);
+  if (!presi.length) return;
+  if (!confirm("Spostare nello storico i " + presi.length + " prodotti comprati? Li ritrovi nella barra dei reparti in basso.")) return;
+  presi.forEach((x) => registraStorico(x));
   stato.lista = stato.lista.filter((x) => !x.comprato);
   invia({ action: "clearBought" });
   disegna();
+}
+
+function registraStorico(it) {
+  const k = it.prodotto.toLowerCase();
+  stato.storico = stato.storico.filter((s) => s.prodotto.toLowerCase() !== k);
+  stato.storico.push({ prodotto: it.prodotto, quantita: it.quantita, tipologia: it.tipologia });
 }
 
 /* ---------- Disegno ---------- */
@@ -328,24 +397,34 @@ function creaVoce(it) {
   cb.type = "checkbox";
   cb.checked = it.comprato;
   cb.addEventListener("change", () => spunta(it.id, cb.checked));
+
   const nome = document.createElement("div");
   nome.className = "nome";
   nome.textContent = it.prodotto;
-  if (it.comprato && it.compratoDa) {
+  const testoMeta = it.comprato ? (it.compratoDa ? "Preso da " + it.compratoDa : "") : (it.data ? "Inserito il " + it.data : "");
+  if (testoMeta) {
     const meta = document.createElement("span");
     meta.className = "meta";
-    meta.textContent = "Preso da " + it.compratoDa;
+    meta.textContent = testoMeta;
     nome.appendChild(meta);
   }
   nome.addEventListener("click", () => apriVoce(it));
+
   const q = document.createElement("div");
   q.className = "qta";
   q.textContent = it.quantita || "1";
+
+  const rep = document.createElement("div");
+  rep.className = "rep";
+  rep.textContent = icona(it.tipologia);
+  rep.title = it.tipologia || "Altro";
+
   const ini = document.createElement("div");
   ini.className = "ini";
   ini.textContent = it.aggiuntoDa ? it.aggiuntoDa.charAt(0).toUpperCase() : "?";
   ini.title = it.aggiuntoDa ? "Aggiunto da " + it.aggiuntoDa : "";
-  div.append(cb, nome, q, ini);
+
+  div.append(cb, nome, q, rep, ini);
   return div;
 }
 
@@ -356,9 +435,11 @@ function creaIntestazione(titolo) {
   t.textContent = titolo;
   const q = document.createElement("span");
   q.textContent = "Q.tà";
+  const r = document.createElement("span");
+  r.textContent = "Rep.";
   const d = document.createElement("span");
   d.textContent = "Da";
-  h.append(t, q, d);
+  h.append(t, q, r, d);
   return h;
 }
 
@@ -391,7 +472,7 @@ function disegna() {
     ordineGruppi(Object.keys(per)).forEach((tip) => {
       const g = document.createElement("section");
       g.className = "gruppo";
-      g.appendChild(creaIntestazione(tip));
+      g.appendChild(creaIntestazione(icona(tip) + " " + tip));
       per[tip].forEach((it) => g.appendChild(creaVoce(it)));
       box.appendChild(g);
     });
@@ -415,6 +496,7 @@ function disegna() {
     bc.appendChild(g);
   }
   disegnaSelezioneSuper();
+  disegnaBarraReparti();
 }
 
 function disegnaSelezioneSuper() {
@@ -426,6 +508,77 @@ function disegnaSelezioneSuper() {
   nomi.forEach((n) => sel.add(new Option(n, n)));
   sel.value = nomi.indexOf(attuale) !== -1 ? attuale : "";
   if (sel.value !== attuale) supermercato = sel.value;
+}
+
+/* ---------- Già acquistati, per reparto ---------- */
+
+// Prodotti acquistati in precedenza: storico del foglio più quelli spuntati ora e non ancora archiviati.
+function acquistati() {
+  const mappa = new Map();
+  stato.storico.forEach((s) => mappa.set(s.prodotto.toLowerCase(), s));
+  stato.lista.filter((x) => x.comprato).forEach((x) => mappa.set(x.prodotto.toLowerCase(), { prodotto: x.prodotto, quantita: x.quantita, tipologia: x.tipologia }));
+  return Array.from(mappa.values());
+}
+
+function elencoReparti(prodotti) {
+  const nomi = Object.keys(ICONE);
+  prodotti.forEach((p) => { if (nomi.indexOf(p.tipologia) === -1) nomi.push(p.tipologia); });
+  return nomi;
+}
+
+function disegnaBarraReparti() {
+  const prodotti = acquistati();
+  const box = $("scorriReparti");
+  box.textContent = "";
+  elencoReparti(prodotti).forEach((tip) => {
+    const n = prodotti.filter((p) => p.tipologia === tip).length;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = icona(tip);
+    b.title = tip;
+    b.setAttribute("aria-label", tip + (n ? " (" + n + ")" : ""));
+    if (!n) b.className = "vuoto-rep";
+    b.addEventListener("click", () => apriPrecedenti(tip));
+    box.appendChild(b);
+  });
+}
+
+function apriPrecedenti(tip) {
+  repartoAperto = tip;
+  disegnaPrecedenti();
+  if (!$("dlgPrec").open) $("dlgPrec").showModal();
+}
+
+function disegnaPrecedenti() {
+  const tip = repartoAperto;
+  if (!tip) return;
+  $("precTitolo").textContent = icona(tip) + " " + tip;
+  const box = $("precLista");
+  box.textContent = "";
+  const prodotti = acquistati().filter((p) => p.tipologia === tip).sort((a, b) => a.prodotto.localeCompare(b.prodotto, "it"));
+  $("precNota").textContent = prodotti.length ? "Prodotti già acquistati. Tocca Aggiungi per rimetterli in lista." : "Nessun prodotto acquistato in questo reparto.";
+  prodotti.forEach((p) => {
+    const inLista = stato.lista.some((x) => !x.comprato && x.prodotto.toLowerCase() === p.prodotto.toLowerCase());
+    const riga = document.createElement("div");
+    riga.className = "prec";
+    const nome = document.createElement("div");
+    nome.className = "nome";
+    nome.textContent = p.prodotto;
+    const q = document.createElement("div");
+    q.className = "qta";
+    q.textContent = p.quantita || "1";
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = inLista ? "In lista" : "Aggiungi";
+    b.disabled = inLista;
+    b.addEventListener("click", () => {
+      aggiungiVoce(p.prodotto, p.quantita, p.tipologia);
+      disegna();
+      disegnaPrecedenti();
+    });
+    riga.append(nome, q, b);
+    box.appendChild(riga);
+  });
 }
 
 /* ---------- Finestre ---------- */
@@ -453,11 +606,11 @@ function apriVoce(it) {
   $("dlgTitolo").textContent = it.prodotto;
   const sel = $("selTipologia");
   sel.textContent = "";
-  const set = new Set(["Altro"]);
+  const set = new Set(Object.keys(ICONE));
   stato.dizionario.forEach((d) => set.add(d[1]));
   Object.values(stato.supermercati).forEach((a) => a.forEach((t) => set.add(t)));
   set.add(it.tipologia || "Altro");
-  Array.from(set).sort((a, b) => a.localeCompare(b, "it")).forEach((t) => sel.add(new Option(t, t)));
+  Array.from(set).sort((a, b) => a.localeCompare(b, "it")).forEach((t) => sel.add(new Option(icona(t) + " " + t, t)));
   sel.value = it.tipologia || "Altro";
   $("dlgVoce").showModal();
 }
@@ -588,6 +741,7 @@ function avvia() {
   $("selTipologia").addEventListener("change", (e) => { if (voceAperta) cambiaTipologia(voceAperta.id, e.target.value); });
   $("btnChiudiVoce").addEventListener("click", () => $("dlgVoce").close());
   $("btnElimina").addEventListener("click", () => { if (voceAperta) elimina(voceAperta.id); $("dlgVoce").close(); });
+  $("btnChiudiPrec").addEventListener("click", () => $("dlgPrec").close());
   $("btnFoto").addEventListener("click", () => $("inpFoto").click());
   $("inpFoto").addEventListener("change", (e) => {
     const f = e.target.files && e.target.files[0];
@@ -598,7 +752,10 @@ function avvia() {
   $("btnFotoConferma").addEventListener("click", confermaFoto);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) aggiorna(); });
 
-  try { const c = JSON.parse(lsGet("cache") || "null"); if (c) stato = c; } catch (e) {}
+  try {
+    const c = JSON.parse(lsGet("cache") || "null");
+    if (c) stato = { lista: c.lista || [], supermercati: c.supermercati || {}, dizionario: c.dizionario || [], storico: c.storico || [] };
+  } catch (e) {}
   disegna();
   avviaVoce();
   if (!utente) chiediUtente();
